@@ -33,8 +33,8 @@ fn count_0_landings<I: IntoIterator<Item = Instruction>>(instructions: I) -> usi
 
 #[derive(Debug, Clone)]
 enum Instruction {
-    Left(i32),
-    Right(i32),
+    Left(usize),
+    Right(usize),
 }
 
 impl Instruction {
@@ -44,7 +44,7 @@ impl Instruction {
             Instruction::Right(amount) => (Instruction::Right(1), *amount),
         };
 
-        repeat_n(element, count as usize)
+        repeat_n(element, count)
     }
 }
 use std::str::FromStr;
@@ -80,8 +80,8 @@ impl Dial {
 
     fn turn(&self, instruction: &Instruction) -> Self {
         let delta = match instruction {
-            Instruction::Left(v) => -v,
-            Instruction::Right(v) => *v,
+            Instruction::Left(v) => -(*v as i32),
+            Instruction::Right(v) => *v as i32,
         };
 
         let next = (self.0 as i32 + delta).rem_euclid(Self::MODULO) as u8;
@@ -90,8 +90,5 @@ impl Dial {
 }
 
 fn parse_instructions(input: &str) -> Result<Vec<Instruction>> {
-    input
-        .lines()
-        .map(|ins| Instruction::from_str(ins))
-        .collect()
+    input.lines().map(str::parse).collect()
 }
